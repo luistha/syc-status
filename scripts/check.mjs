@@ -26,8 +26,15 @@ const daily = read('data/daily.json', {});
 const previous = status.current?.state ?? 'unknown';
 const now = new Date();
 
-// Seite noch nicht live
+// Seite noch nicht live – nur beim ersten Mal schreiben, sonst gäbe es alle 15 Minuten einen leeren Commit
 if (!SITE) {
+  if (previous === 'pending') {
+    output('state', 'pending');
+    output('previous', previous);
+    output('ssl_days', '');
+    output('detail', 'SITE_URL ist noch nicht gesetzt.');
+    process.exit(0);
+  }
   status.site = null;
   status.current = { state: 'pending', since: status.current?.since ?? now.toISOString(), checked: now.toISOString() };
   write('data/status.json', status);
