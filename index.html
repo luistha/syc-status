@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Status · syc.llc</title>
+  <meta name="description" content="Erreichbarkeit, Antwortzeiten und SSL-Zertifikat von syc.llc." />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <style>
+    @font-face { font-family: 'Inter'; font-weight: 100 900; font-display: swap;
+      src: url('assets/inter-latin-wght-normal.woff2') format('woff2-variations'); }
+    :root {
+      color-scheme: light;
+      --ink: #0A0A0A; --paper: #FFFFFF; --muted: #666666; --line: #E5E5E5; --soft: #F5F5F5;
+      --up: #0A0A0A; --partial: #A3A3A3; --down: #B42318; --empty: #EDEDED;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark;
+        --ink: #EDEDED; --paper: #0A0A0A; --muted: #9C9C9C; --line: #282828; --soft: #161616;
+        --up: #EDEDED; --partial: #6B6B6B; --down: #F97066; --empty: #222222; }
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-feature-settings: 'cv11','ss01','ss03';
+      background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; line-height: 1.5; }
+    .wrap { max-width: 56rem; margin: 0 auto; padding: 0 16px; }
+    header { border-bottom: 1px solid var(--line); }
+    header .wrap { height: 64px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
+    .mark { width: 32px; height: 32px; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-size: 11px; }
+    .label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    main .wrap { padding-top: 64px; padding-bottom: 80px; }
+    h1 { font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1.02; letter-spacing: -.045em; font-weight: 600; margin-top: 20px; }
+    h1 span { color: var(--muted); }
+    .pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .is-up .dot { background: var(--up); } .is-down .dot { background: var(--down); }
+    .is-down h1 span { color: var(--down); }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line); margin-top: 56px; }
+    @media (min-width: 720px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+    .cell { padding: 20px 16px 20px 0; border-bottom: 1px solid var(--line); }
+    .cell + .cell { padding-left: 16px; border-left: 1px solid var(--line); }
+    @media (max-width: 719px) { .cell:nth-child(3) { border-left: 0; padding-left: 0; } }
+    .cell b { display: block; margin-top: 6px; font-size: 22px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    section { margin-top: 64px; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--ink); }
+    .row small { color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .bars { display: flex; gap: 2px; height: 40px; margin-top: 16px; }
+    .bars i { flex: 1; border-radius: 2px; background: var(--empty); }
+    .bars i.up { background: var(--up); } .bars i.partial { background: var(--partial); } .bars i.down { background: var(--down); }
+    .axis { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--muted); }
+    svg.spark { width: 100%; height: 96px; margin-top: 16px; display: block; }
+    .incidents { list-style: none; padding: 0; }
+    .incidents li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+    .incidents a { color: inherit; text-decoration: none; } .incidents a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .incidents small { color: var(--muted); white-space: nowrap; font-size: 13px; }
+    .empty { color: var(--muted); font-size: 15px; padding: 14px 0; }
+    footer { border-top: 1px solid var(--line); }
+    footer .wrap { padding-top: 24px; padding-bottom: 24px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    footer a { color: inherit; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <span class="brand"><span class="mark">LT</span> Status</span>
+      <span class="label" id="site">syc.llc</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <span class="pill"><span class="dot"></span><span id="pill">Wird geladen …</span></span>
+      <h1 id="headline">Status wird geladen<span>.</span></h1>
+
+      <div class="grid">
+        <div class="cell"><span class="label">Antwortzeit</span><b id="ms">–</b></div>
+        <div class="cell"><span class="label">Verfügbar 24 h</span><b id="up24">–</b></div>
+        <div class="cell"><span class="label">Verfügbar 90 Tage</span><b id="up90">–</b></div>
+        <div class="cell"><span class="label">SSL gültig</span><b id="ssl">–</b></div>
+      </div>
+
+      <section>
+        <div class="row"><span class="label">Letzte 90 Tage</span><small id="legend">je Balken ein Tag</small></div>
+        <div class="bars" id="bars" aria-label="Verfügbarkeit der letzten 90 Tage"></div>
+        <div class="axis"><span>vor 90 Tagen</span><span>heute</span></div>
+      </section>
+
+      <section>
+        <div class="row"><span class="label">Antwortzeit · letzte 24 Stunden</span><small id="msrange"></small></div>
+        <svg class="spark" id="spark" viewBox="0 0 600 96" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </section>
+
+      <section>
+        <div class="row"><span class="label">Störungen</span><small><a id="issues-link" href="#" style="color:inherit">alle ansehen</a></small></div>
+        <ul class="incidents" id="incidents"><li class="empty">Wird geladen …</li></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span id="checked">–</span>
+      <span>Geprüft alle 15 Minuten über GitHub Actions</span>
+    </div>
+  </footer>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const fmtDate = iso => new Date(iso).toLocaleString('de-AT', { timeZone: 'Europe/Vienna', dateStyle: 'medium', timeStyle: 'short' });
+    const pct = (a, b) => b ? (a / b * 100).toLocaleString('de-AT', { maximumFractionDigits: a === b ? 0 : 2 }) + ' %' : '–';
+    const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'gerade eben' : m < 60 ? `vor ${m} Min.` : `vor ${Math.round(m / 60)} Std.`; };
+    // GitHub-Repo aus der Pages-Adresse ableiten (nutzer.github.io/repo)
+    const repo = location.hostname.endsWith('github.io') ? `${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}` : null;
+
+    async function load() {
+      const bust = '?' + Date.now();
+      const [status, daily] = await Promise.all([
+        fetch('data/status.json' + bust).then(r => r.json()),
+        fetch('data/daily.json' + bust).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+      ]);
+      const c = status.current || { state: 'pending' };
+      const main = $('main');
+      main.className = c.state === 'up' ? 'is-up' : c.state === 'down' ? 'is-down' : '';
+      if (status.site) $('site').textContent = status.site.replace(/^https?:\/\//, '');
+
+      const texts = {
+        up:      ['Online', 'Alles läuft', `Erreichbar seit ${fmtDate(c.since)}.`],
+        down:    ['Störung', 'Nicht erreichbar', `Seit ${fmtDate(c.since)} · ${esc(c.detail || '')}`],
+        pending: ['Noch nicht live', 'Bald online', 'Die Überwachung startet, sobald die Website veröffentlicht ist.'],
+      }[c.state] || ['Unbekannt', 'Status unbekannt', ''];
+      $('pill').textContent = texts[0];
+      $('headline').innerHTML = `${texts[1]}<span>. ${texts[2]}</span>`;
+
+      $('ms').textContent = c.ms != null ? `${c.ms} ms` : '–';
+      $('ssl').textContent = c.ssl_days != null ? `${c.ssl_days} Tage` : '–';
+      const checks = status.checks || [];
+      $('up24').textContent = pct(checks.filter(x => x.up).length, checks.length);
+      const days = Object.values(daily);
+      $('up90').textContent = pct(days.reduce((s, d) => s + d.up, 0), days.reduce((s, d) => s + d.checks, 0));
+      $('checked').textContent = c.checked ? `Zuletzt geprüft ${ago(c.checked)} (${fmtDate(c.checked)})` : 'Noch keine Prüfung';
+
+      // 90-Tage-Balken
+      const bars = $('bars'); bars.innerHTML = '';
+      for (let i = 89; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Vienna' });
+        const e = daily[d], el = document.createElement('i');
+        if (e) {
+          const r = e.up / e.checks;
+          el.className = r === 1 ? 'up' : r >= 0.95 ? 'partial' : 'down';
+          el.title = `${new Date(d).toLocaleDateString('de-AT')}: ${pct(e.up, e.checks)} erreichbar` + (e.msCount ? `, Ø ${Math.round(e.msSum / e.msCount)} ms` : '');
+        } else el.title = `${new Date(d).toLocaleDateString('de-AT')}: keine Daten`;
+        bars.appendChild(el);
+      }
+
+      // Antwortzeit-Verlauf
+      const pts = checks.filter(x => x.ms != null);
+      const svg = $('spark');
+      if (pts.length > 1) {
+        const max = Math.max(...pts.map(p => p.ms)), min = Math.min(...pts.map(p => p.ms));
+        const x = i => (i / (pts.length - 1)) * 600, y = v => 88 - ((v - min) / Math.max(max - min, 1)) * 80;
+        const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.ms).toFixed(1)}`).join(' ');
+        svg.innerHTML = `<path d="${d} L600 96 L0 96 Z" fill="var(--soft)"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+        $('msrange').textContent = `${min}–${max} ms`;
+      } else svg.innerHTML = '';
+
+      // Störungen aus den GitHub-Issues
+      if (repo) {
+        $('issues-link').href = `https://github.com/${repo}/issues?q=label%3Aausfall`;
+        try {
+          const issues = await fetch(`https://api.github.com/repos/${repo}/issues?labels=ausfall&state=all&per_page=5`).then(r => r.json());
+          $('incidents').innerHTML = Array.isArray(issues) && issues.length
+            ? issues.map(i => `<li><a href="${esc(i.html_url)}">${i.state === 'open' ? '🔴' : '✅'} ${esc(i.title.replace(/^🔴\s*/, ''))}</a><small>${fmtDate(i.created_at)}${i.closed_at ? ' – ' + new Date(i.closed_at).toLocaleTimeString('de-AT', { timeZone: 'Europe/Vienna', timeStyle: 'short' }) : ''}</small></li>`).join('')
+            : '<li class="empty">Keine Störungen bisher.</li>';
+        } catch { $('incidents').innerHTML = '<li class="empty">Störungen konnten nicht geladen werden.</li>'; }
+      } else {
+        $('incidents').innerHTML = '<li class="empty">Störungen werden auf GitHub Pages angezeigt.</li>';
+        $('issues-link').style.display = 'none';
+      }
+    }
+
+    load().catch(() => { $('pill').textContent = 'Fehler'; $('headline').innerHTML = 'Status nicht verfügbar<span>.</span>'; });
+    setInterval(load, 60000);
+  </script>
+</body>
+</html>

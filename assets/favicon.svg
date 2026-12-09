@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .bg { fill: #0A0A0A; } .fg { fill: #FFFFFF; }
+    @media (prefers-color-scheme: dark) { .bg { fill: #FFFFFF; } .fg { fill: #0A0A0A; } }
+  </style>
+  <circle class="bg" cx="32" cy="32" r="32"/>
+  <!-- „LT“ als Pfade, damit das Icon nicht von installierten Schriften abhängt -->
+  <path class="fg" d="M14.5 20h4.4v20.4h10.6V44h-15zM31.5 20h18v4.4h-6.8V44h-4.4V24.4h-6.8z"/>
+</svg>

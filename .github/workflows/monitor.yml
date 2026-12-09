@@ -1,0 +1,94 @@
+# Prüft alle 15 Minuten, ob syc.llc erreichbar ist.
+# - Ausfall      → Issue „Website nicht erreichbar“ (E-Mail über GitHub)
+# - Wieder da    → Kommentar mit Ausfalldauer, Issue wird geschlossen (E-Mail)
+# - SSL < 14 Tage → Issue „SSL-Zertifikat läuft ab“
+# Die Ergebnisse landen in data/ und werden auf der Statusseite (GitHub Pages) angezeigt.
+#
+# Einrichtung: Repository-Variable SITE_URL setzen (Settings → Variables → Actions),
+# z. B. https://syc.llc. Ohne SITE_URL zeigt die Statusseite „noch nicht live“.
+name: Monitor
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Website prüfen
+        id: check
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: node scripts/check.mjs
+
+      - name: Ergebnisse speichern
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Status: ${{ steps.check.outputs.state }} ($(date -u '+%Y-%m-%d %H:%M') UTC)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
+
+      - name: Ausfall melden oder Entwarnung geben
+        if: steps.check.outputs.state == 'up' || steps.check.outputs.state == 'down'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ steps.check.outputs.state }}
+          DETAIL: ${{ steps.check.outputs.detail }}
+          SITE: ${{ vars.SITE_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create ausfall --color B42318 --description "Website nicht erreichbar" 2>/dev/null || true
+          open=$(gh issue list --label ausfall --state open --json number,createdAt --jq '.[0]')
+          num=$(echo "$open" | jq -r '.number // empty')
+          when=$(TZ=Europe/Vienna date '+%d.%m.%Y %H:%M')
+
+          if [ "$STATE" = "down" ] && [ -z "$num" ]; then
+            gh issue create --label ausfall \
+              --title "🔴 $SITE ist nicht erreichbar" \
+              --body "**Seit:** $when Uhr (Wien)
+          **Fehler:** $DETAIL
+
+          Die Seite wurde zweimal im Abstand von 30 Sekunden geprüft. Sobald sie wieder erreichbar ist, wird dieses Issue automatisch geschlossen.
+
+          [Prüflauf ansehen]($RUN_URL)"
+          elif [ "$STATE" = "up" ] && [ -n "$num" ]; then
+            since=$(echo "$open" | jq -r '.createdAt')
+            mins=$(( ( $(date +%s) - $(date -d "$since" +%s) ) / 60 ))
+            gh issue close "$num" --comment "✅ **Wieder erreichbar** seit $when Uhr – Ausfalldauer ca. $mins Minuten."
+          fi
+
+      - name: SSL-Zertifikat prüfen
+        if: steps.check.outputs.ssl_days != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAYS: ${{ steps.check.outputs.ssl_days }}
+          SITE: ${{ vars.SITE_URL }}
+        run: |
+          gh label create ssl --color DDA53A --description "SSL-Zertifikat" 2>/dev/null || true
+          num=$(gh issue list --label ssl --state open --json number --jq '.[0].number // empty')
+          if [ "$DAYS" -lt 14 ] && [ -z "$num" ]; then
+            gh issue create --label ssl --title "🟠 SSL-Zertifikat für $SITE läuft in $DAYS Tagen ab" \
+              --body "Das Zertifikat wird normalerweise vom Hoster automatisch erneuert (Let's Encrypt). Bitte im Hosting-Panel prüfen, ob die automatische Verlängerung aktiv ist."
+          elif [ "$DAYS" -ge 14 ] && [ -n "$num" ]; then
+            gh issue close "$num" --comment "✅ Zertifikat erneuert – noch $DAYS Tage gültig."
+          fi
